@@ -1,27 +1,15 @@
-import express from 'express';
-import {config} from "dotenv"; 
-import cors from "cors";
-import cookieParser from 'cookie-parser';
-import fileUpload from 'express-fileupload';
+import express from "express";
 
 const app = express();
-config({path: "./ config/config.env"})
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  next();
+});
 
-app.use(
-    cors({
-        origin: [process.env.FRONTEND_URL, process.env.DASHBOARD_URL],
-        methods: ["GET", "POST", "PUT", "DELETE"],
-        credentials: true
-    })
-);
-app.use(cookieParser());
-app.use(express.json());
-app.use(express.urlencoded({extended: true}));
-
-app.use(fileUploader({
-    useTempFiles: true,
-    useTempFilesdir: "/tmp/",
-}));
-
+// This is an incomplete prototype. No patient routes, cookies, file or body parsers.
+app.get("/health", (_req, res) => res.json({ status: "prototype", patientProcessing: false }));
+app.use((_req, res) => res.status(503).json({ error: "Patient processing is not enabled" }));
 
 export default app;
